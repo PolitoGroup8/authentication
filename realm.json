@@ -19,6 +19,10 @@
       {
         "name": "GATE_STAFF",
         "description": "Scans tickets at the venue entrance"
+      },
+      {
+        "name": "SALES_SERVICE",
+        "description": "The Sales service itself, when it calls Payments: never given to a person"
       }
     ]
   },
@@ -53,9 +57,40 @@
           }
         }
       ]
+    },
+    {
+      "clientId": "sales-service",
+      "name": "Sales calling the other services with its own token (client credentials)",
+      "enabled": true,
+      "publicClient": false,
+      "protocol": "openid-connect",
+      "secret": "${SALES_CLIENT_SECRET}",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "protocolMappers": [
+        {
+          "name": "ticketing-api-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "ticketing-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
     }
   ],
   "users": [
+    {
+      "username": "service-account-sales-service",
+      "enabled": true,
+      "serviceAccountClientId": "sales-service",
+      "realmRoles": [
+        "SALES_SERVICE"
+      ]
+    },
     {
       "id": "99999999-9999-9999-9999-999999999991",
       "username": "anna",

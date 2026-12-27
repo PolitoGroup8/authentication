@@ -11,12 +11,13 @@ services:
       KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
       # Replace the placeholders in realm.json.
       TEST_CLIENT_SECRET: ${KEYCLOAK_TEST_CLIENT_SECRET:?missing in env_files/.env}
+      SALES_CLIENT_SECRET: ${KEYCLOAK_SALES_CLIENT_SECRET:?missing in env_files/.env}
       TEST_USERS_PASSWORD: ${KEYCLOAK_TEST_USERS_PASSWORD:?missing in env_files/.env}
     ports:
       - "${KEYCLOAK_PORT:-8180}:8080"
     volumes:
       # Imported only when the realm does not exist: recreate the container after a change.
-      - ../../keycloak/realm.json:/opt/keycloak/data/import/realm.json:ro
+      - ./realm.json:/opt/keycloak/data/import/realm.json:ro
     healthcheck:
       # The image has no curl: bash asks the management port, ready once the realm is imported.
       test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /health/ready HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && grep -q '\"UP\"' <&3"]
